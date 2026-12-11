@@ -76,7 +76,7 @@ sudo mkdir -p /usr/local/bin && sudo mv lado /usr/local/bin/
 
 The macOS binary is not notarized. If macOS blocks it: `xattr -d com.apple.quarantine /usr/local/bin/lado`
 
-Windows: unzip and put `lado.exe` in a folder on your `PATH`.
+Windows: install with [Scoop](#install) as shown above, or unzip and put `lado.exe` in a folder on your `PATH`.
 
 **From source** (Rust 1.88 or newer):
 

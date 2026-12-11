@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Windows: install with Scoop, `scoop bucket add axxyhtrx https://github.com/axxyhtrx/scoop-bucket` and `scoop install lado`. The Scoop manifest is updated with each release.
+
 ## 0.2.1
 
 - No changes to the program. Releases are now built and published when the version changes, and the Homebrew formula is updated with them.
