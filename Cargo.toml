@@ -1,0 +1,23 @@
+[package]
+name = "lado"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Side-by-side diff of two files with changed words highlighted"
+license = "MIT"
+repository = "https://github.com/axxyhtrx/lado"
+readme = "README.md"
+keywords = ["diff", "cli", "terminal", "side-by-side"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+libc = "0.2"
+similar = "3.2.1"
+terminal_size = "0.4.4"
+unicode-width = "0.2.3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

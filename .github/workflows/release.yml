@@ -1,0 +1,48 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  macos:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: cargo build --release --locked --target aarch64-apple-darwin
+      - run: cargo build --release --locked --target x86_64-apple-darwin
+      - run: |
+          lipo -create -output lado target/aarch64-apple-darwin/release/lado target/x86_64-apple-darwin/release/lado
+          tar -czf lado-macos-universal.tar.gz lado
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: lado-macos-universal.tar.gz
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+      - run: pipx install cargo-zigbuild && pipx inject cargo-zigbuild ziglang
+      - run: |
+          for arch in x86_64 aarch64; do
+            cargo zigbuild --release --locked --target "$arch-unknown-linux-musl"
+            tar -czf "lado-linux-$arch.tar.gz" -C "target/$arch-unknown-linux-musl/release" lado
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: lado-linux-*.tar.gz
+  publish:
+    needs: [macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" lado-*.tar.gz --repo "$GITHUB_REPOSITORY" --generate-notes
