@@ -6,9 +6,10 @@ use similar::{DiffOp, DiffTag, group_diff_ops};
 use std::io::{self, Write};
 use unicode_width::UnicodeWidthChar;
 
-const CONTEXT: usize = 3;
 const NARROW: usize = 80;
 const RESET: &str = "\x1b[0m";
+/// Marks the rows that continue a wrapped line.
+const WRAPPED: char = '↪';
 
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
@@ -88,16 +89,29 @@ pub struct View {
     /// Move the cursor to the right column explicitly: stays aligned even with complex emoji.
     jump: bool,
     digits: usize,
+    /// Unchanged lines shown around each change.
+    context: usize,
+    tabs: usize,
 }
 
 impl View {
-    pub fn new(width: usize, depth: Depth, theme: Theme, tty: bool, lines: usize) -> View {
+    pub fn new(
+        width: usize,
+        depth: Depth,
+        theme: Theme,
+        tty: bool,
+        lines: usize,
+        context: usize,
+        tabs: usize,
+    ) -> View {
         View {
             width: width.max(30),
             depth,
             palette: palette(theme),
             jump: tty && depth != Depth::None,
             digits: lines.max(1).to_string().len().max(3),
+            context: context.min(lines),
+            tabs,
         }
     }
 
@@ -218,6 +232,19 @@ impl View {
         )
     }
 
+    /// Gutter of a wrapped row: the marker under the line number.
+    fn continued(&self, kind: Kind, width: usize) -> String {
+        let base = self.paint(kind, false);
+        format!(
+            "{base}{}{WRAPPED:>w$}{}{base}{}{}",
+            self.dim(),
+            self.reset(),
+            " ".repeat(width - self.digits),
+            self.reset(),
+            w = self.digits,
+        )
+    }
+
     fn separator(&self) -> String {
         format!("{}│{}", self.line(), self.reset())
     }
@@ -251,7 +278,7 @@ impl View {
                     Some(text) if i == 0 => {
                         write!(out, "{}{text}", self.gutter(cell.number, cell.kind))?
                     }
-                    Some(text) => write!(out, "{}{text}", blank(cell.kind, fixed))?,
+                    Some(text) => write!(out, "{}{text}", self.continued(cell.kind, fixed))?,
                     None => write!(out, "{}", blank(cell.kind, w))?,
                 }
             }
@@ -303,7 +330,7 @@ impl View {
                     self.reset().to_string() + &base,
                 )?;
             } else {
-                writeln!(out, "{base}{}{row}", " ".repeat(fixed))?;
+                writeln!(out, "{}{row}", self.continued(cell.kind, fixed))?;
             }
         }
         Ok(())
@@ -417,7 +444,7 @@ impl View {
         self.header(out, names, removed, added)?;
 
         let changes = ops.iter().filter(|op| op.tag() != DiffTag::Equal).count();
-        let groups = group_diff_ops(ops, CONTEXT);
+        let groups = group_diff_ops(ops, self.context);
         let mut shown = 0;
         for (n, group) in groups.iter().enumerate() {
             if n > 0 {
@@ -429,7 +456,11 @@ impl View {
                 if op.tag() == DiffTag::Equal {
                     for (i, j) in a.zip(b) {
                         let cell = |n: usize| {
-                            Cell::new(n + 1, vec![(diff::visible(old[i]), false)], Kind::Same)
+                            Cell::new(
+                                n + 1,
+                                vec![(diff::visible(old[i], self.tabs), false)],
+                                Kind::Same,
+                            )
                         };
                         if self.width >= NARROW {
                             self.pair(out, cell(i), cell(j))?;
@@ -443,12 +474,16 @@ impl View {
                 let cells: Vec<(Cell, Cell)> = rows
                     .iter()
                     .map(|row| match *row {
-                        Row::Changed(i, j) => changed_cells(old, new, a.start + i, b.start + j),
+                        Row::Changed(i, j) => {
+                            changed_cells(old, new, a.start + i, b.start + j, self.tabs)
+                        }
                         Row::Apart(i, j) => {
                             let one = |lines: &[&[u8]], n: Option<usize>, kind| match n {
-                                Some(n) => {
-                                    Cell::new(n + 1, vec![(diff::visible(lines[n]), false)], kind)
-                                }
+                                Some(n) => Cell::new(
+                                    n + 1,
+                                    vec![(diff::visible(lines[n], self.tabs), false)],
+                                    kind,
+                                ),
                                 None => Cell {
                                     number: None,
                                     spans: Vec::new(),
@@ -503,8 +538,8 @@ impl Cell {
     }
 }
 
-fn changed_cells(old: &[&[u8]], new: &[&[u8]], i: usize, j: usize) -> (Cell, Cell) {
-    let (x, y) = (diff::visible(old[i]), diff::visible(new[j]));
+fn changed_cells(old: &[&[u8]], new: &[&[u8]], i: usize, j: usize, tabs: usize) -> (Cell, Cell) {
+    let (x, y) = (diff::visible(old[i], tabs), diff::visible(new[j], tabs));
     let (mut l, mut r) = diff::words(&x, &y);
     // Differences that the text itself does not show: line endings first.
     let ending = |line: &[u8]| {

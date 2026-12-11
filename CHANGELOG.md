@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- `-U N` / `--context N`: number of unchanged lines around each change.
+- `--width N`: output width, instead of the terminal width.
+- `--tabs N`: tab stop width (was fixed at 4).
+- `-` as a file name reads it from standard input.
+- Rows that continue a wrapped line are marked with `↪` in the line number column.
+- Output width is capped at 1000 columns.
+
 ## 0.1.0
 
 First version: side-by-side diff of two files with word-level highlighting.

@@ -26,8 +26,8 @@ pub fn lines<'a>(old: &[&'a [u8]], new: &[&'a [u8]]) -> Vec<DiffOp> {
     capture_diff_slices_deadline(Algorithm::Patience, &a, &b, Some(deadline))
 }
 
-/// Turns a file line into something safe to print.
-pub fn visible(line: &[u8]) -> String {
+/// Turns a file line into something safe to print; tabs expand to `tabs` columns.
+pub fn visible(line: &[u8], tabs: usize) -> String {
     let line = line
         .strip_suffix(b"\r\n")
         .or_else(|| line.strip_suffix(b"\n"))
@@ -37,7 +37,7 @@ pub fn visible(line: &[u8]) -> String {
     for c in String::from_utf8_lossy(line).chars() {
         let c = match c {
             '\t' => {
-                let n = 4 - column % 4;
+                let n = tabs - column % tabs;
                 out.extend(std::iter::repeat_n(' ', n));
                 column += n;
                 continue;
@@ -266,11 +266,18 @@ mod tests {
 
     #[test]
     fn terminal_escapes_are_defused() {
-        let shown = visible(b"\x1b[2J\xe2\x80\xae\x07\r\n");
+        let shown = visible(b"\x1b[2J\xe2\x80\xae\x07\r\n", 4);
         assert_eq!(shown, "\u{241b}[2J\u{fffd}\u{2407}");
-        assert_eq!(visible(b"a\r\n"), "a");
-        assert_eq!(visible(b"a\rb\n"), "a\u{240d}b");
+        assert_eq!(visible(b"a\r\n", 4), "a");
+        assert_eq!(visible(b"a\rb\n", 4), "a\u{240d}b");
         assert!(!shown.chars().any(char::is_control));
+    }
+
+    #[test]
+    fn tabs_stop_at_the_given_width() {
+        assert_eq!(visible(b"\tx", 4), "    x");
+        assert_eq!(visible(b"ab\tx", 8), "ab      x");
+        assert_eq!(visible(b"\tx", 1), " x");
     }
 
     #[test]

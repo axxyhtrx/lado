@@ -14,7 +14,14 @@ Two files, side by side, with the changed words lit up. No config, no runtime, o
 lado old new
 ```
 
-That is the whole interface.
+That is the whole interface. A few options, if you need them:
+
+| Option | Meaning |
+|---|---|
+| `-U N`, `--context N` | unchanged lines around each change (default 3) |
+| `--width N` | output width in columns (default: terminal width) |
+| `--tabs N` | tab stop width (default 4) |
+| `-` as a file | read it from standard input: `cmd \| lado - file` |
 
 ## Why
 
@@ -26,7 +33,7 @@ That is the whole interface.
 
 - **Word-level highlighting.** `request.json` → `request.get_json(silent=True)` lights up exactly that part.
 - **Smart line pairing.** An edited line stays next to its old self, even after new lines are inserted above it.
-- **Only what matters.** Unchanged runs are folded, with three lines of context.
+- **Only what matters.** Unchanged runs are folded, with three lines of context (`-U` to change).
 - **Adapts to your terminal.** Dark or light background, truecolor, 256 or 16 colors, any width.
 - **Fast.** Native code, ready in milliseconds.
 - **Safe with untrusted files.** Escape sequences and bidi overrides are shown, never executed.
