@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- No changes to the program. Releases are now built and published when the version changes, and the Homebrew formula is updated with them.
+
 ## 0.2.0
 
 - `-U N` / `--context N`: number of unchanged lines around each change.
