@@ -51,6 +51,13 @@ That is the whole interface. A few options, if you need them:
 brew install axxyhtrx/tap/lado
 ```
 
+**Scoop** (Windows):
+
+```powershell
+scoop bucket add axxyhtrx https://github.com/axxyhtrx/scoop-bucket
+scoop install lado
+```
+
 **Prebuilt binaries** are on the [Releases](https://github.com/axxyhtrx/lado/releases) page:
 
 | System | Architectures | File |

@@ -1,7 +1,8 @@
 name: Release
 
 # A new version in Cargo.toml pushed to main, or a tag v*, builds everything,
-# publishes a release with that tag and points the Homebrew formula at it.
+# publishes a release with that tag and points the Homebrew formula and the
+# Scoop manifest at it.
 # "Run workflow" builds everything without publishing.
 on:
   push:
@@ -175,6 +176,33 @@ jobs:
           cd tap
           if git diff --quiet; then
             echo "Formula already points at $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "lado ${TAG#v}"
+          git push
+
+  scoop:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # TAP_TOKEN: fine-grained, Contents: write on homebrew-tap and scoop-bucket.
+      - uses: actions/checkout@v4
+        with:
+          repository: axxyhtrx/scoop-bucket
+          path: bucket
+          token: ${{ secrets.TAP_TOKEN }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP"
+          .github/bump-scoop.sh bucket/bucket/lado.json "${TAG#v}" "$RUNNER_TEMP/SHA256SUMS"
+          cd bucket
+          if git diff --quiet; then
+            echo "Manifest already points at $TAG"
             exit 0
           fi
           git config user.name "github-actions[bot]"
