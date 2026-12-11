@@ -506,12 +506,22 @@ impl Cell {
 fn changed_cells(old: &[&[u8]], new: &[&[u8]], i: usize, j: usize) -> (Cell, Cell) {
     let (x, y) = (diff::visible(old[i]), diff::visible(new[j]));
     let (mut l, mut r) = diff::words(&x, &y);
-    // Differences that the text itself does not show.
-    match (old[i].ends_with(b"\n"), new[j].ends_with(b"\n")) {
-        (true, false) => l.push(("⏎".into(), true)),
-        (false, true) => r.push(("⏎".into(), true)),
-        _ if x == y => (l, r) = (vec![(x, true)], vec![(y, true)]),
-        _ => {}
+    // Differences that the text itself does not show: line endings first.
+    let ending = |line: &[u8]| {
+        if line.ends_with(b"\r\n") {
+            "\u{240d}\u{23ce}"
+        } else if line.ends_with(b"\n") {
+            "\u{23ce}"
+        } else {
+            ""
+        }
+    };
+    let (e, f) = (ending(old[i]), ending(new[j]));
+    if e != f {
+        l.push((e.into(), true));
+        r.push((f.into(), true));
+    } else if x == y {
+        (l, r) = (vec![(x, true)], vec![(y, true)]);
     }
     (
         Cell::new(i + 1, l, Kind::Del),

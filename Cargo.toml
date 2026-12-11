@@ -11,10 +11,12 @@ keywords = ["diff", "cli", "terminal", "side-by-side"]
 categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
-libc = "0.2"
 similar = "3.2.1"
 terminal_size = "0.4.4"
 unicode-width = "0.2.3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [profile.release]
 lto = true

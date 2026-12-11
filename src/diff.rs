@@ -28,7 +28,10 @@ pub fn lines<'a>(old: &[&'a [u8]], new: &[&'a [u8]]) -> Vec<DiffOp> {
 
 /// Turns a file line into something safe to print.
 pub fn visible(line: &[u8]) -> String {
-    let line = line.strip_suffix(b"\n").unwrap_or(line);
+    let line = line
+        .strip_suffix(b"\r\n")
+        .or_else(|| line.strip_suffix(b"\n"))
+        .unwrap_or(line);
     let mut out = String::with_capacity(line.len());
     let mut column = 0;
     for c in String::from_utf8_lossy(line).chars() {
@@ -123,7 +126,12 @@ pub fn align(old: &[&[u8]], new: &[&[u8]]) -> Vec<Row> {
     for i in (0..n).rev() {
         for j in (0..m).rev() {
             let mut score = best[at(i + 1, j)].max(best[at(i, j + 1)]);
-            let s = dice(&a[i], &b[j]);
+            // Lines that differ only in surrounding whitespace or line ending are a pair.
+            let s = if old[i].trim_ascii() == new[j].trim_ascii() {
+                1.0
+            } else {
+                dice(&a[i], &b[j])
+            };
             if s >= SIMILAR && best[at(i + 1, j + 1)] + s >= score {
                 score = best[at(i + 1, j + 1)] + s;
                 take[at(i, j)] = true;
@@ -250,9 +258,18 @@ mod tests {
     }
 
     #[test]
+    fn short_lines_differing_in_ending_are_paired() {
+        let old: [&[u8]; 2] = [b"a\r\n", b"b\r\n"];
+        let new: [&[u8]; 2] = [b"a\n", b"b\n"];
+        assert_eq!(align(&old, &new), [Row::Changed(0, 0), Row::Changed(1, 1)]);
+    }
+
+    #[test]
     fn terminal_escapes_are_defused() {
         let shown = visible(b"\x1b[2J\xe2\x80\xae\x07\r\n");
-        assert_eq!(shown, "\u{241b}[2J\u{fffd}\u{2407}\u{240d}");
+        assert_eq!(shown, "\u{241b}[2J\u{fffd}\u{2407}");
+        assert_eq!(visible(b"a\r\n"), "a");
+        assert_eq!(visible(b"a\rb\n"), "a\u{240d}b");
         assert!(!shown.chars().any(char::is_control));
     }
 

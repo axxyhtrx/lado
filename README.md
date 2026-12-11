@@ -38,8 +38,17 @@ That is the whole interface.
 
 ## Install
 
-**Prebuilt binaries** for macOS (Apple Silicon and Intel) and Linux (x86_64 and ARM64, static) are on the
-[Releases](https://github.com/axxyhtrx/lado/releases) page.
+**Prebuilt binaries** are on the [Releases](https://github.com/axxyhtrx/lado/releases) page:
+
+| System | Architectures | File |
+|---|---|---|
+| macOS 11+ | Apple Silicon and Intel (one file) | `lado-macos-universal.tar.gz` |
+| Linux (static) | x86_64, i686, aarch64, armv7, arm, riscv64, ppc64le | `lado-linux-<arch>.tar.gz` |
+| Linux (glibc) | s390x | `lado-linux-s390x.tar.gz` |
+| FreeBSD | x86_64 | `lado-freebsd-x86_64.tar.gz` |
+| Windows | x86_64, arm64, x86 | `lado-windows-<arch>.zip` |
+
+macOS, Linux, FreeBSD:
 
 ```sh
 tar -xzf lado-*.tar.gz
@@ -47,6 +56,8 @@ sudo mkdir -p /usr/local/bin && sudo mv lado /usr/local/bin/
 ```
 
 The macOS binary is not notarized. If macOS blocks it: `xattr -d com.apple.quarantine /usr/local/bin/lado`
+
+Windows: unzip and put `lado.exe` in a folder on your `PATH`.
 
 **From source** (Rust 1.88 or newer):
 
