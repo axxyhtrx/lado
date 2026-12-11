@@ -44,7 +44,6 @@ That is the whole interface.
 |---|---|---|
 | macOS 11+ | Apple Silicon and Intel (one file) | `lado-macos-universal.tar.gz` |
 | Linux (static) | x86_64, i686, aarch64, armv7, arm, riscv64, ppc64le | `lado-linux-<arch>.tar.gz` |
-| Linux (glibc) | s390x | `lado-linux-s390x.tar.gz` |
 | FreeBSD | x86_64 | `lado-freebsd-x86_64.tar.gz` |
 | Windows | x86_64, arm64, x86 | `lado-windows-<arch>.zip` |
 
