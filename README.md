@@ -38,6 +38,12 @@ That is the whole interface.
 
 ## Install
 
+**Homebrew** (macOS, Linux):
+
+```sh
+brew install axxyhtrx/tap/lado
+```
+
 **Prebuilt binaries** are on the [Releases](https://github.com/axxyhtrx/lado/releases) page:
 
 | System | Architectures | File |
