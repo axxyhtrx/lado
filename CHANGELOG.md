@@ -8,6 +8,7 @@
 - `-` as a file name reads it from standard input.
 - Rows that continue a wrapped line are marked with `↪` in the line number column.
 - Output width is capped at 1000 columns.
+- Under `git difftool`, headers show the path in the repository instead of a temporary file.
 
 ## 0.1.0
 

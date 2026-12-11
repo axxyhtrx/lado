@@ -84,6 +84,10 @@ git difftool -y -x lado
 git difftool -y -x lado main -- src/
 ```
 
+![lado as git difftool across two changed files](docs/git.png)
+
+Under `git difftool` the headers show paths in the repository, not git's temporary copies.
+
 Add an alias if you like it: `git config --global alias.lado 'difftool -y -x lado'`
 
 Try it on the files from the screenshot: `lado examples/server_v1.py examples/server_v2.py`
@@ -113,4 +117,4 @@ for syntax-aware diffs, [difftastic](https://github.com/Wilfred/difftastic).
 
 [MIT](LICENSE)
 
-<sub>Screenshots show real program output, rendered with JetBrains Mono in a drawn window frame.</sub>
+<sub>Screenshots show real program output, rendered in a drawn window frame.</sub>

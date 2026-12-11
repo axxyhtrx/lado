@@ -121,13 +121,18 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    // Under `git difftool` the files are temporary copies; BASE holds the path in the repository.
+    let repo_path = std::env::var_os("GIT_DIFF_PATH_TOTAL")
+        .and(std::env::var_os("BASE"))
+        .filter(|b| !b.is_empty());
     let mut files = Vec::new();
     let mut names = Vec::new();
     for path in &opts.files {
         let name = if path == "-" {
             "stdin".to_string()
         } else {
-            diff::visible(path.to_string_lossy().as_bytes(), 4)
+            let shown = repo_path.as_ref().unwrap_or(path);
+            diff::visible(shown.to_string_lossy().as_bytes(), 4)
         };
         match read(path) {
             Ok(data) => files.push(data),
